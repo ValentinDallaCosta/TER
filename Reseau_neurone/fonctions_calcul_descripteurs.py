@@ -60,7 +60,6 @@ def compute_normal_variation(points, indices_voisins):
         p1 = voisins[0]
         p2 = voisins[1]
         normale = np.cross(p1 - p0, p2 - p0)
-        normale /= np.linalg.norm(normale)  # Normalisation
         liste_normales.append(normale)
     return np.array(liste_normales) # liste_normales[i] est la normale du point i
     
@@ -72,50 +71,15 @@ def compute_local_descriptors(points, nb_voisins=15):
     """
     # On récupère les indices des voisins et les distances
     indices_voisins, distances_voisins = recover_neighborhood(points, k=nb_voisins)
-    print(f"Indices des voisins : {indices_voisins.shape}, Distances : {distances_voisins.shape}")
-    print(indices_voisins[0])
-    # CALCUL DES DESCRIPTEURS:
 
+    # CALCUL DES DESCRIPTEURS:
     # 1. La distance au barycentre des voisins
     centroid_offsets = compute_centroid_offset(points, indices_voisins, distances_voisins)
     # 2. La variation de surface
     surface_variations = compute_surface_variation(points, indices_voisins)
     # 3. La variation des normales
-    liste_normales = compute_normal_variation(points, indices_voisins)
+    normales = compute_normal_variation(points, indices_voisins)
+    
     # Création de la matrice descripteurs
-    descripteurs = np.hstack((centroid_offsets.reshape(-1, 1), surface_variations.reshape(-1, 1), liste_normales))
-    # On normalise entre 0 et 1
-    descripteurs = (descripteurs - np.min(descripteurs, axis=0)) / (np.max(descripteurs, axis=0) - np.min(descripteurs, axis=0))
-
-    return descripteurs, centroid_offsets, surface_variations, liste_normales
-
-
-positions = np.linspace(0, 1, 10)
-test = np.array([
-    (x, y, z)
-    for x in positions
-    for y in positions
-    for z in positions
-    if x in (0, 1) or y in (0, 1) or z in (0, 1)
-])
-
-print(test.shape)
-descripteurs, centroid_offsets, surface_variations, liste_normales = compute_local_descriptors(test, nb_voisins=10)
-print("Descripteurs calculés pour le nuage de points de test :")
-#print(descripteurs)
-
-# representation graphique en 3D du nuage de points et des normales
-import matplotlib.pyplot as plt
-plt.figure(figsize=(8, 8))
-ax = plt.subplot(111, projection='3d')
-# Nuage de points
-ax.scatter(test[38:, 0], test[38:, 1], test[38:, 2], c='b', label='Points')
-
-ax.scatter(test[22:28, 0], test[22:28, 1], test[22:28, 2], c='r', label='Points')
-ax.scatter(test[32:38, 0], test[32:38, 1], test[32:38, 2], c='g', label='Points')
-ax.set_title('Nuage de points et normales')
-ax.set_xlabel('X')
-ax.set_ylabel('Y')
-ax.set_zlabel('Z')
-ax.legend()
-plt.show()
+    descripteurs = np.hstack((centroid_offsets.reshape(-1, 1), surface_variations.reshape(-1, 1), normales))
+    return descripteurs
