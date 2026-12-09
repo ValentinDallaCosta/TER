@@ -14,7 +14,7 @@ def recover_neighborhood(points, k=15):
     return indices_voisins[:, 1:], distances[:, 1:]  # On enlève le point lui-même (indice 0)
 
 
-def compute_centroid_offset(points, indices_voisins, distances_voisins):
+def compute_centroid_offset(points, indices_voisins):
     """À quoi ça correspond : La distance entre un point $p_i$ et le centre de gravité (barycentre) de ses k voisins, 
     souvent normalisée par la distance moyenne ou maximale aux voisins (ou par le rayon local).
     Pourquoi c'est simple et utile : Sur une surface régulière, le point est proche du centre de ses voisins ; 
@@ -74,7 +74,7 @@ def compute_local_descriptors(points, nb_voisins=15):
 
     # CALCUL DES DESCRIPTEURS:
     # 1. La distance au barycentre des voisins
-    centroid_offsets = compute_centroid_offset(points, indices_voisins, distances_voisins)
+    centroid_offsets = compute_centroid_offset(points, indices_voisins)
     # 2. La variation de surface
     surface_variations = compute_surface_variation(points, indices_voisins)
     # 3. La variation des normales
